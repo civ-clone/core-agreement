@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.runAgreements = exports.breakOff = exports.endAgreement = exports.makeAgreement = exports.DEFAULT_LENGTH = void 0;
+exports.runAgreements = exports.breakOff = exports.endAgreement = exports.makeAgreement = exports.lengthOf = exports.DEFAULT_LENGTH = void 0;
 const Agreement_1 = require("./Agreement");
 const BrokenAgreement_1 = require("./BrokenAgreement");
 const AgreementEnded_1 = require("./Rules/AgreementEnded");
@@ -9,14 +9,20 @@ const AgreementLength_1 = require("./Rules/AgreementLength");
 const TermRuns_1 = require("./Rules/TermRuns");
 /** How long an agreement runs for, where no rule says. */
 exports.DEFAULT_LENGTH = 30;
+/** How many of each giver's turns an agreement made of `deal` would run for. */
+const lengthOf = (game, deal) => {
+    var _a;
+    const lengths = game.rules.process(AgreementLength_1.default, deal);
+    return (_a = lengths[lengths.length - 1]) !== null && _a !== void 0 ? _a : exports.DEFAULT_LENGTH;
+};
+exports.lengthOf = lengthOf;
 /** Makes an agreement of what runs over time on `deal`, or answers `null` if nothing does. */
 const makeAgreement = (game, deal) => {
-    var _a;
     const terms = deal.terms().filter((term) => term.runs());
     if (terms.length === 0) {
         return null;
     }
-    const lengths = game.rules.process(AgreementLength_1.default, deal), agreement = new Agreement_1.Agreement(deal.by(), deal.other(), terms, (_a = lengths[lengths.length - 1]) !== null && _a !== void 0 ? _a : exports.DEFAULT_LENGTH, game.turn.value());
+    const agreement = new Agreement_1.Agreement(deal.by(), deal.other(), terms, (0, exports.lengthOf)(game, deal), game.turn.value());
     game.extension(Agreement_1.agreements).register(agreement);
     game.engine.emit('agreement:made', agreement);
     return agreement;

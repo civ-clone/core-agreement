@@ -30,7 +30,8 @@ The engine's `agreement:made` event has the agreement, and `agreement:ended` has
 
 ## Rules
 
-- `AgreementLength(deal)`: how many turns each giver gives for. The last answer is taken; 30 if no rule says otherwise.
+- `AgreementLength(deal)`: how many turns each giver gives for. The last answer is taken; 30 if no rule says. Ask with
+  `lengthOf(game, deal)`, which can be asked before the deal is made.
 - `TermRuns(term, agreement)`: gives what a term gives each turn. A term with nothing to do each turn needs none.
 - `AgreementEnds(agreement, giver)`: why one ends, or `null`.
 - `AgreementEnded(agreement, ending)`: what follows.

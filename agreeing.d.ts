@@ -13,6 +13,8 @@ export type AgreementEnding = {
 };
 /** How long an agreement runs for, where no rule says. */
 export declare const DEFAULT_LENGTH = 30;
+/** How many of each giver's turns an agreement made of `deal` would run for. */
+export declare const lengthOf: (game: Game, deal: Deal) => number;
 /** Makes an agreement of what runs over time on `deal`, or answers `null` if nothing does. */
 export declare const makeAgreement: (
   game: Game,

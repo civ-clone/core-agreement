@@ -1,5 +1,5 @@
 import { Agreement, agreements } from '../Agreement';
-import { AgreementEnding, breakOff, endAgreement } from '../agreeing';
+import { AgreementEnding, breakOff, endAgreement, lengthOf } from '../agreeing';
 import AgreementEnded from '../Rules/AgreementEnded';
 import AgreementEnds from '../Rules/AgreementEnds';
 import AgreementLength from '../Rules/AgreementLength';
@@ -14,6 +14,7 @@ import Term from '@civ-clone/core-deal/Term';
 import TermRuns from '../Rules/TermRuns';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import { brokenAgreements } from '../BrokenAgreement';
+import Normal from '@civ-clone/core-rule/Priorities/Normal';
 import { carryOut } from '@civ-clone/core-deal/carryOut';
 import { expect } from 'chai';
 import { hydrate } from '@civ-clone/core-save-game/hydrate';
@@ -136,6 +137,58 @@ describe('agreements', (): void => {
     expect(game.extension(brokenAgreements).entries()).eql([]);
   });
 
+  it('run for as long as a rule says, whichever was registered first', (): void => {
+    const game = new Game(),
+      [a, b] = [1, 2].map(() => new Player(game.rules)),
+      deal = new Deal(a, b, new FavourTerm(a, b));
+
+    game.rules.register(new AgreementLength(new Effect((): number => 10)));
+    register(game);
+    expect(lengthOf(game, deal)).equal(10);
+    expect(lengthOf(setUp().game, deal)).equal(30);
+  });
+
+  it('run after everything else at the start of a turn, so this turn’s income can pay', async (): Promise<void> => {
+    const { a, agree, b, empty, game, times, turns } = setUp();
+
+    await agree(new FavourTerm(a, b));
+    empty.add(a);
+    game.rules.register(
+      new TurnStart(
+        new Normal(),
+        new Effect((player: Player): void => {
+          empty.delete(player);
+        })
+      )
+    );
+    turns(a);
+    expect(times(a)).equal(1);
+  });
+
+  it('aren’t run once one before them has ended them', async (): Promise<void> => {
+    const { a, agree, b, ended, game, inForce, turns } = setUp();
+
+    await agree(new FavourTerm(a, b));
+
+    const second = await agree(new FavourTerm(a, b));
+
+    game.rules.register(
+      new TermRuns(
+        new Effect((term: Term, agreement: Agreement): boolean => {
+          if (agreement !== second) {
+            endAgreement(game, second, { brokenBy: null, reason: 'other' });
+          }
+
+          return true;
+        })
+      )
+    );
+    turns(a);
+    expect(inForce()).not.include(second);
+    expect(second.left(a)).equal(30);
+    expect(ended).eql([{ brokenBy: null, reason: 'other' }]);
+  });
+
   it('count each giver’s turns apart, and end when both are done', async (): Promise<void> => {
     const { a, agree, b, inForce, times, turns } = setUp(3),
       agreement = await agree(new FavourTerm(a, b), new FavourTerm(b, a));
@@ -183,6 +236,7 @@ describe('agreements', (): void => {
     breakOff(game, agreement, b);
     expect(inForce()).eql([]);
     expect(game.extension(brokenAgreements).brokenBy(b, a).length).equal(1);
+    expect(game.extension(brokenAgreements).brokenBy(b, c)).eql([]);
   });
 
   it('end once, however often they are ended', async (): Promise<void> => {

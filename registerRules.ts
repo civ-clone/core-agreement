@@ -1,11 +1,5 @@
 import { Agreement, agreements } from './Agreement';
-import {
-  DEFAULT_LENGTH,
-  endAgreement,
-  makeAgreement,
-  runAgreements,
-} from './agreeing';
-import AgreementLength from './Rules/AgreementLength';
+import { endAgreement, makeAgreement, runAgreements } from './agreeing';
 import BrokenAgreement from './BrokenAgreement';
 import Deal from '@civ-clone/core-deal/Deal';
 import DealRuns from '@civ-clone/core-deal/Rules/DealRuns';
@@ -27,10 +21,6 @@ export const register = (game: Game): void => {
       new Effect((deal: Deal): void => {
         makeAgreement(game, deal);
       })
-    ),
-    new AgreementLength(
-      'core-agreement:agreement/length/default',
-      new Effect((): number => DEFAULT_LENGTH)
     ),
     // After their cities have paid in, so a player can pay out of this turn's gold.
     new TurnStart(

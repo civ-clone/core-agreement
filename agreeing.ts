@@ -18,6 +18,13 @@ export type AgreementEnding = { brokenBy: Player | null; reason: string };
 /** How long an agreement runs for, where no rule says. */
 export const DEFAULT_LENGTH = 30;
 
+/** How many of each giver's turns an agreement made of `deal` would run for. */
+export const lengthOf = (game: Game, deal: Deal): number => {
+  const lengths = game.rules.process(AgreementLength, deal);
+
+  return lengths[lengths.length - 1] ?? DEFAULT_LENGTH;
+};
+
 /** Makes an agreement of what runs over time on `deal`, or answers `null` if nothing does. */
 export const makeAgreement = (game: Game, deal: Deal): Agreement | null => {
   const terms = deal.terms().filter((term) => term.runs());
@@ -26,14 +33,13 @@ export const makeAgreement = (game: Game, deal: Deal): Agreement | null => {
     return null;
   }
 
-  const lengths = game.rules.process(AgreementLength, deal),
-    agreement = new Agreement(
-      deal.by(),
-      deal.other(),
-      terms,
-      lengths[lengths.length - 1] ?? DEFAULT_LENGTH,
-      game.turn.value()
-    );
+  const agreement = new Agreement(
+    deal.by(),
+    deal.other(),
+    terms,
+    lengthOf(game, deal),
+    game.turn.value()
+  );
 
   game.extension(agreements).register(agreement);
   game.engine.emit('agreement:made', agreement);
