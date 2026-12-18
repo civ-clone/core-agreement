@@ -1,0 +1,48 @@
+{
+  "name": "@civ-clone/core-agreement",
+  "version": "0.1.0",
+  "description": "Agreements between two players in civ-clone: what is left of a deal whose terms run over time.",
+  "main": "index.js",
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "*.js.map",
+    "*.ts",
+    "Rules/*"
+  ],
+  "repository": "git@github.com:civ-clone/core-agreement.git",
+  "keywords": [
+    "typescript",
+    "civilization"
+  ],
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "private": false,
+  "scripts": {
+    "build": "npm run ts:compile && npm run prettier:format",
+    "prettier:check": "prettier --config .prettierrc --check '**/*.ts'",
+    "prettier:format": "prettier --config .prettierrc '**/*.ts' --write",
+    "test": "ts-mocha ./tests/*.test.ts",
+    "ts:compile": "tsc --build tsconfig.json"
+  },
+  "devDependencies": {
+    "@civ-clone/core-civilization": "^0.1.8",
+    "@civ-clone/core-save-game": "^0.1.27",
+    "@types/chai": "^4.3.4",
+    "@types/mocha": "^10.0.1",
+    "@types/node": "^18.15.0",
+    "chai": "^4.3.7",
+    "mocha": "^10.2.0",
+    "prettier": "^2.8.8",
+    "ts-mocha": "^10.0.0",
+    "typescript": "^4.9.5"
+  },
+  "dependencies": {
+    "@civ-clone/core-data-object": "^0.1.20",
+    "@civ-clone/core-deal": "^0.1.0",
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-player": "^0.1.10",
+    "@civ-clone/core-registry": "^0.1.6",
+    "@civ-clone/core-rule": "^0.1.13"
+  }
+}
