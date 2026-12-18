@@ -146,6 +146,9 @@ describe('agreements', (): void => {
     register(game);
     expect(lengthOf(game, deal)).equal(10);
     expect(lengthOf(setUp().game, deal)).equal(30);
+    // The last rule to say has its way.
+    game.rules.register(new AgreementLength(new Effect((): number => 20)));
+    expect(lengthOf(game, deal)).equal(20);
   });
 
   it('run after everything else at the start of a turn, so this turn’s income can pay', async (): Promise<void> => {
@@ -163,6 +166,22 @@ describe('agreements', (): void => {
     );
     turns(a);
     expect(times(a)).equal(1);
+  });
+
+  it('end for the reason somebody is to blame for, whichever rule came first', async (): Promise<void> => {
+    const { a, agree, b, ended, game, turns } = setUp(),
+      endings: (AgreementEnding | null)[] = [
+        null,
+        { brokenBy: null, reason: 'nobody' },
+        { brokenBy: b, reason: 'somebody' },
+      ];
+
+    await agree(new FavourTerm(a, b));
+    game.rules.register(
+      ...endings.map((ending) => new AgreementEnds(new Effect(() => ending)))
+    );
+    turns(a);
+    expect(ended).eql([endings[2]]);
   });
 
   it('aren’t run once one before them has ended them', async (): Promise<void> => {

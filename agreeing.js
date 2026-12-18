@@ -63,9 +63,12 @@ const runAgreements = (game, giver) => {
     owed()
         .reverse()
         .forEach((agreement) => {
-        const ending = game.rules
+        var _a;
+        const endings = game.rules
             .process(AgreementEnds_1.default, agreement, giver)
-            .find((answer) => answer !== null);
+            .filter((answer) => answer !== null), 
+        // One somebody is to blame for says more than one that nobody is, whichever rule came first.
+        ending = (_a = endings.find(({ brokenBy }) => brokenBy !== null)) !== null && _a !== void 0 ? _a : endings[0];
         if (ending) {
             (0, exports.endAgreement)(game, agreement, ending);
         }
